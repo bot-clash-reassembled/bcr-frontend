@@ -101,7 +101,7 @@ export const Dashboard: React.FC = () => {
     try {
       const url = `/api/v1/leagues/my_leaderboard${leaderboardMode === "user" ? '?show_user_position=true' : ''}`
       const response = await fetch(url);
-      if (response.status === 404) return;
+      if (response.status === 400 || response.status === 404) return;
 
       const data = await response.json();
 
