@@ -1,0 +1,16 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@keyframes stat-jump {
+  0%, 100% {
+    transform: scale(1);
+  }
+  50% {
+    transform: scale(1.5) translateY(-2px);
+  }
+}
+
+.animate-stat-jump {
+  animation: stat-jump 0.7s ease-in-out;
+}
