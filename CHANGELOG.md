@@ -3,6 +3,12 @@
 Reflecting any significant changes per [keep a changelog](https://keepachangelog.com/en/1.1.0/) approach.
 
 
+## [Unreleased]
+
+### Added
+- Added icons to design stats panel items for intuitive connection to base properties.
+
+
 ## [v1.0.1] - 2026-11-22
 
 ### Fixed

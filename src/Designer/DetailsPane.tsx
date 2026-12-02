@@ -107,6 +107,7 @@ interface StatListItemProps {
 }
 
 const StatListItem = ({
+    icon,
     summary,
     summaryIsValid,
     diff,
@@ -151,6 +152,7 @@ const StatListItem = ({
                 isAnimating ? 'animate-stat-jump relative z-10' : 'relative'
             }`}
         >
+            <span className="mr-2">{icon}</span>
             <span className={getTextClass(summaryIsValid)}>{summary}</span>
             {diff && <span className={getDiffTextClass(summaryIsValid, diff)}>{formatDiff(diff, diffSuffix)}</span>}
         </li>
@@ -264,10 +266,11 @@ export const DetailsPane: React.FC<DetailsPaneProps> = ({
             <div>
                 <h2 className="mt-0 text-[#3498db] text-xl font-bold mb-4">Design</h2>
                 <p className={`m-0 text-lg mb-4 font-bold ${getTextClass(isDesignValid)}`}>
-                    {isDesignValid ? 'VALID' : 'INVALID'}
+                    {isDesignValid ? '✅ VALID' : '❌ INVALID'}
                 </p>
                 <ul className="font-bold space-y-2">
                     <StatListItem
+                        icon="💡"
                         summary={APSummary}
                         summaryIsValid={apSummaryIsValid}
                         diff={apDiff}
@@ -276,6 +279,7 @@ export const DetailsPane: React.FC<DetailsPaneProps> = ({
                     />
                     {maxDamageSummary && (
                         <StatListItem
+                            icon="🎯"
                             summary={maxDamageSummary}
                             summaryIsValid={maxDamageIsValid}
                             diff={maxDamageDiff}
@@ -283,12 +287,14 @@ export const DetailsPane: React.FC<DetailsPaneProps> = ({
                         />
                     )}
                     <StatListItem
+                        icon="⚡"
                         summary={powerSummary}
                         summaryIsValid={powerIsValid}
                         diff={powerDiff}
                         isInitialMount={isInitialMount}
                     />
                     <StatListItem
+                        icon="⚓"
                         summary={weightSummary}
                         summaryIsValid={weightIsValid}
                         diff={weightDiff}
