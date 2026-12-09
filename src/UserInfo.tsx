@@ -39,9 +39,12 @@ export const UserInfo: React.FC<UserInfoProps> = ({
         }
     };
 
+    // TODO: Don't use telegram_username when backend will reconcile on new field
+    const logged_in_username = currentUser.username || currentUser.telegram_username;
+
     return !currentUser ? null : (
         <div className="flex gap-3 items-center">
-            <span>Logged in as <span className="text-blue-400 font-bold">{currentUser.telegram_username}</span></span>
+            <span>Logged in as <span className="text-blue-400 font-bold">{logged_in_username}</span></span>
             <SpinnerButton
                 handleClick={handleLogoutClick}
                 handleResult={handleLogoutResult}
