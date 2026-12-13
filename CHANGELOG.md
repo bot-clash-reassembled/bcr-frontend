@@ -7,6 +7,7 @@ Reflecting any significant changes per [keep a changelog](https://keepachangelog
 
 ### Added
 - Added icons to design stats panel items for intuitive connection to base properties.
+- Login via GitHub was implemented.
 
 
 ## [v1.0.1] - 2026-11-22

@@ -32,6 +32,10 @@ Overall code structure is component based with following core components:
 
 Frontend expects [backend](https://github.com/bot-clash-reassembled/bcr-backend) to run at localhost port 8000 to work.
 
+## Unit Tests
+
+Run `npm test` for a single run or `npm run test:watch` while developing. Tests use Vitest, React Testing Library, and jsdom; API calls and browser navigation are mocked, so no backend or TLS certificates are required.
+
 ## TLS Setup
 
 To make Telegram auth work we have to serve frontend via TLS on a domain "dev.bcr.local". 
@@ -45,7 +49,7 @@ To make that happen:
 
 ## CI and Docker image publishing
 
-GitHub Actions runs the tests on pushes to `master` and on all tag pushes.
+GitHub Actions runs the tests on pushes to `main` and on all tag pushes.
 Docker images are built and published to Docker Hub, after the tests pass, only for version tags in the form `vX.Y` or `vX.Y.Z` (for example, `v1.2` or `v1.2.3`).
 Version components must be non-negative integers without leading zeroes.
 
