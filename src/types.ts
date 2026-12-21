@@ -54,7 +54,7 @@ export interface Part {
   [BOT_PART_PROPERTIES.damageHpAux]?: number;
   [BOT_PART_PROPERTIES.cooldownTurns]?: number;
   [BOT_PART_PROPERTIES.damageSplashFunction]?: string;
-  [BOT_PART_PROPERTIES.damageSplashParams]?: number;
+  [BOT_PART_PROPERTIES.damageSplashParams]?: object;
   [BOT_PART_PROPERTIES.partCategory]?: string;
 }
 

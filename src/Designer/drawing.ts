@@ -64,6 +64,10 @@ function drawNailGun(ctx: CanvasRenderingContext2D) {
   ctx.strokeStyle = '#95a5a6'; ctx.beginPath(); ctx.moveTo(85, 55); ctx.lineTo(95, 55); ctx.stroke();
 }
 
+function drawFlakCannon(ctx: CanvasRenderingContext2D) {
+  ctx.fillStyle = '#33ffbb'; ctx.fillRect(20, 20, 65, 65);
+}
+
 const drawFunctions: Record<string, (ctx: CanvasRenderingContext2D) => void> = {
   'cpu_v1': drawCPU,
   'engine_v1': drawEngine,
@@ -73,6 +77,7 @@ const drawFunctions: Record<string, (ctx: CanvasRenderingContext2D) => void> = {
   'steel-armor_v1': drawSteelArmor,
   'active-steel-armor_v1': drawActiveSteelArmor,
   'nailgun_v1': drawNailGun,
+  'flak-cannon_v1': drawFlakCannon,
 };
 
 export function drawPartOnCanvas(canvas: HTMLCanvasElement, part: Part) {

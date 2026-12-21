@@ -50,7 +50,11 @@ const PropertyInfo = ({
 
     if (propertyKey === BOT_PART_PROPERTIES.damageSplashFunction) {
         const splashParams = hoveredPart[BOT_PART_PROPERTIES.damageSplashParams];
-        propertyValue = `${propertyValue} (${splashParams} grid cells)`;
+        if (typeof splashParams === 'number') {
+            propertyValue = `${propertyValue} (${splashParams} grid cells)`;
+        } else {
+            propertyValue = `${propertyValue} (${splashParams["label"]})`;
+        }
     }
 
     if (propertyKey === BOT_PART_PROPERTIES.hitPointsLeft) {
@@ -193,7 +197,7 @@ export const DetailsPane: React.FC<DetailsPaneProps> = ({
     const maxDamageIsValid = apSummaryIsValid && maxDamage > 0;
     const maxDamageSummary = useMemo(() => {
         if (!maxDamageIsValid) return null;
-        return `Can inflict up to ${maxDamage} HP of damage per shot`;
+        return `Can inflict up to ${maxDamage} HP of base damage per shot (without splash)`;
     }, [APSummary, maxDamage]);
 
     const powerIsValid = totalPower >= 0;
