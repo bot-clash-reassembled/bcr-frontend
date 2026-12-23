@@ -65,7 +65,10 @@ function drawNailGun(ctx: CanvasRenderingContext2D) {
 }
 
 function drawFlakCannon(ctx: CanvasRenderingContext2D) {
-  ctx.fillStyle = '#33ffbb'; ctx.fillRect(20, 20, 65, 65);
+  ctx.fillStyle = '#2c3e50'; ctx.fillRect(20, 35, 50, 30); ctx.fillRect(25, 65, 12, 15);
+  ctx.fillStyle = '#7f8c8d'; ctx.fillRect(65, 30, 18, 40); ctx.fillRect(28, 42, 16, 5); ctx.fillRect(28, 53, 16, 5);
+  ctx.fillStyle = '#d35400'; ctx.fillRect(50, 35, 7, 30); ctx.fillRect(43, 65, 18, 8);
+  ctx.fillStyle = '#34495e'; ctx.fillRect(83, 40, 8, 20);
 }
 
 const drawFunctions: Record<string, (ctx: CanvasRenderingContext2D) => void> = {
