@@ -215,6 +215,7 @@ export function useBattleSimulator(
                                         <span> using ⚔️</span>
                                         <span className="text-[#cda314] font-bold">{weaponName}</span>
                                         {data.event_data.splash_damage && <span> with splash damage 💥</span>}
+                                        {data.event_data.damage_absorbed_by_shields && <span> all damage absorbed by shields 🌐</span>}
                                         {typeof data.event_data.target_vitality_percentage === 'number' && <span> Chance of survival {data.event_data.target_vitality_percentage.toFixed(2)}%</span>}
                                     </>);
                                 } else {

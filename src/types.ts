@@ -19,6 +19,10 @@ export const BOT_PART_PROPERTIES = {
   partDescriptionEn: 'part.description.en',
   partCategory: 'part.category',
   partId: 'part.id',
+  shieldPointsMax: 'shield_points.max',
+  shieldPointsLeft: 'shield_points.left',
+  shieldPointsCoverage: 'shield_points.coverage',
+  shieldPointsRegenRate: 'shield_points.regen_rate',
 } as const;
 
 export const LOCAL_STORAGE_KEYS = {

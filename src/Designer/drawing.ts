@@ -71,6 +71,10 @@ function drawFlakCannon(ctx: CanvasRenderingContext2D) {
   ctx.fillStyle = '#34495e'; ctx.fillRect(83, 40, 8, 20);
 }
 
+function drawEnergyShield(ctx: CanvasRenderingContext2D) {
+  ctx.fillStyle = '#2233ff'; ctx.fillRect(20, 20, 65, 65);
+}
+
 const drawFunctions: Record<string, (ctx: CanvasRenderingContext2D) => void> = {
   'cpu_v1': drawCPU,
   'engine_v1': drawEngine,
@@ -81,6 +85,7 @@ const drawFunctions: Record<string, (ctx: CanvasRenderingContext2D) => void> = {
   'active-steel-armor_v1': drawActiveSteelArmor,
   'nailgun_v1': drawNailGun,
   'flak-cannon_v1': drawFlakCannon,
+  'energy-shield_v1': drawEnergyShield,
 };
 
 export function drawPartOnCanvas(canvas: HTMLCanvasElement, part: Part) {
