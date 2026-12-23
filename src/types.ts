@@ -60,6 +60,8 @@ export interface Part {
   [BOT_PART_PROPERTIES.damageSplashFunction]?: string;
   [BOT_PART_PROPERTIES.damageSplashParams]?: object;
   [BOT_PART_PROPERTIES.partCategory]?: string;
+  [BOT_PART_PROPERTIES.shieldPointsMax]?: number;
+  [BOT_PART_PROPERTIES.shieldPointsLeft]?: number;
 }
 
 export interface UiBattle {

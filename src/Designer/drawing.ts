@@ -127,6 +127,23 @@ export function drawPartOnCanvas(canvas: HTMLCanvasElement, part: Part) {
       }
     }
 
+    const shieldPointsMax = part[BOT_PART_PROPERTIES.shieldPointsMax];
+    const shieldPointsLeft = part[BOT_PART_PROPERTIES.shieldPointsLeft];
+    if (shieldPointsMax !== undefined && shieldPointsLeft !== undefined) {
+      const shieldRatio = shieldPointsMax > 0
+        ? Math.max(0, Math.min(1, shieldPointsLeft / shieldPointsMax))
+        : 0;
+      const shieldOpacity = 0.04 + shieldRatio * 0.36;
+
+      ctx.fillStyle = `rgba(255, 255, 255, ${shieldOpacity})`;
+      ctx.strokeStyle = `rgba(255, 255, 255, ${shieldOpacity})`;
+      ctx.lineWidth = 4;
+      ctx.beginPath();
+      ctx.arc(partSize / 2, partSize / 2, 44, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+    }
+
     ctx.restore();
   }
 }
