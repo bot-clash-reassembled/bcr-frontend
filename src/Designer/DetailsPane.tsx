@@ -234,7 +234,7 @@ export const DetailsPane: React.FC<DetailsPaneProps> = ({
     // Now due to hovering part selection can easily get reset, so it may be difficult to see all its props
     // After mobile rework parts will be explicitly selected, so it will become non-issue and it'll be possible to make design panel go first
     return (
-        <div className={`w-[300px] bg-[#2a2a2a] ${leftDockDetailsPane ? 'border-r-2' : 'border-l-2'} border-[#444] p-5 overflow-y-auto`}>
+        <div className={`w-[300px] bg-[#2a2a2a] ${leftDockDetailsPane ? 'border-r-2' : 'border-l-2'} border-[#444] p-5 overflow-y-auto overflow-x-clip`}>
             <div>
                 <div className="flex justify-between items-center mb-4">
                     <h2 className="mt-0 text-[#3498db] text-xl font-bold mb-0">Part</h2>

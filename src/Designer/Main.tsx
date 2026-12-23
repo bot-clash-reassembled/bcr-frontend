@@ -352,8 +352,8 @@ export const Main: React.FC = () => {
     const isTouchScreen = window.matchMedia("(pointer: coarse)").matches;
 
     return (
-        <div className="flex flex-col flex-grow bg-[#1a1a1a] text-[#eee] font-sans overflow-hidden">
-            <div className="p-2 bg-gray-900 border-b border-gray-800">
+        <div className="flex flex-col flex-1 min-h-0 bg-[#1a1a1a] text-[#eee] font-sans overflow-hidden">
+            <div className="p-2 bg-gray-900 border-b border-gray-800 shrink-0">
                 <DesignerPageHeader
                     isExploringBattleResult={isExploringBattleResult}
                     selectedSlot={selectedSlot}
@@ -373,11 +373,11 @@ export const Main: React.FC = () => {
                     "Balance parts to get valid design ready for battle.",
                     "Save design to make it last and enter tournament when ready!",
                 ]}
-                className="mx-6 my-4"
+                className="mx-6 my-4 shrink-0"
             />
 
             {!isTouchScreen ? (
-                <div className="flex flex-1 overflow-hidden">
+                <div className="flex flex-1 min-h-0 overflow-hidden">
                     {leftDockDetailsPane && <DetailsPane
                         isExploringBattleResult={isExploringBattleResult}
                         hoveredPart={hoveredPart}
@@ -395,7 +395,7 @@ export const Main: React.FC = () => {
                         onInventoryPartDoubleClick={handleInventoryPartDoubleClick}
                     />}
 
-                    <div className="flex-1 flex flex-col bg-[#111] overflow-auto relative">
+                    <div className="flex-1 min-h-0 flex flex-col bg-[#111] overflow-auto relative">
                         {!isExploringBattleResult && <ControlsPane
                             selectedSlot={selectedSlot}
                             isSlotSelectionEnabled={isSlotSelectionEnabled}
