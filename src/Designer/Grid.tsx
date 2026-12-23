@@ -19,6 +19,7 @@ interface GridProps {
 
 const PADDING = 50;
 const EXPLOSION_INTERVAL = 400;
+const SHIELD_POP_DURATION = 600;
 
 export const Grid: React.FC<GridProps> = ({
     isReadOnly,
@@ -34,8 +35,6 @@ export const Grid: React.FC<GridProps> = ({
     const [dragOverCell, setDragOverCell] = useState<number | null>(null);
     const canvasRef = useRef<HTMLCanvasElement>(null);
     const explosionsRef = useRef<Explosion[]>([]);
-    const timeoutsRef = useRef<ReturnType<typeof setTimeout>[]>([]);
-    const hasAnimatedRef = useRef(false);
 
     useEffect(() => {
         if (dragData === null) setDragOverCell(null);
@@ -72,11 +71,20 @@ export const Grid: React.FC<GridProps> = ({
     useEffect(() => {
         if (!isExploringBattleResult) return;
         if (Object.keys(placedParts).length === 0) return;
-        if (hasAnimatedRef.current) return;
-
-        hasAnimatedRef.current = true;
 
         const color = '#ff4757';
+        const timeouts: ReturnType<typeof setTimeout>[] = [];
+        const scheduleExplosion = (callback: () => void, delay: number) => {
+            timeouts.push(setTimeout(callback, delay));
+        };
+        const hasDepletedShield = Object.values(placedParts).some((part) => {
+            const shieldPointsMax = part[BOT_PART_PROPERTIES.shieldPointsMax];
+            const shieldPointsLeft = part[BOT_PART_PROPERTIES.shieldPointsLeft];
+            return shieldPointsMax !== undefined
+                && shieldPointsLeft !== undefined
+                && shieldPointsLeft < shieldPointsMax;
+        });
+        const shieldPopDelay = hasDepletedShield ? SHIELD_POP_DURATION : 0;
         const damagedCells: number[] = [];
         const destroyedCells: number[] = [];
 
@@ -101,10 +109,9 @@ export const Grid: React.FC<GridProps> = ({
             const cx = PADDING + 1 + col * 41 + 20;
             const cy = PADDING + 1 + row * 41 + 20;
 
-            const timer = setTimeout(() => {
+            scheduleExplosion(() => {
                 explosionsRef.current.push(new Explosion(cx, cy, color));
-            }, k * EXPLOSION_INTERVAL);
-            timeoutsRef.current.push(timer);
+            }, shieldPopDelay + k * EXPLOSION_INTERVAL);
         });
 
         const damagedAnimationDuration = damagedCells.length * EXPLOSION_INTERVAL;
@@ -116,18 +123,16 @@ export const Grid: React.FC<GridProps> = ({
             const cy = PADDING + 1 + row * 41 + 20;
 
             for (let i = 0; i < 3; i++) {
-                const timer = setTimeout(() => {
+                scheduleExplosion(() => {
                     const offsetX = i === 0 ? 0 : (Math.random() - 0.5) * 20;
                     const offsetY = i === 0 ? 0 : (Math.random() - 0.5) * 20;
                     explosionsRef.current.push(new Explosion(cx + offsetX, cy + offsetY, color));
-                }, damagedAnimationDuration + i * EXPLOSION_INTERVAL);
-                timeoutsRef.current.push(timer);
+                }, shieldPopDelay + damagedAnimationDuration + i * EXPLOSION_INTERVAL);
             }
         });
 
         return () => {
-            timeoutsRef.current.forEach(clearTimeout);
-            timeoutsRef.current = [];
+            timeouts.forEach(clearTimeout);
         };
     }, [isExploringBattleResult, placedParts]);
 
@@ -241,6 +246,10 @@ export const Grid: React.FC<GridProps> = ({
                                     <PartCanvas
                                         part={part}
                                         className="w-full h-full"
+                                        animateShieldOverlay={isExploringBattleResult
+                                            && part[BOT_PART_PROPERTIES.shieldPointsMax] !== undefined
+                                            && part[BOT_PART_PROPERTIES.shieldPointsLeft] !== undefined
+                                            && part[BOT_PART_PROPERTIES.shieldPointsLeft] < part[BOT_PART_PROPERTIES.shieldPointsMax]}
                                         draggable={!isReadOnly}
                                         onDragStart={(e) => {
                                             if (isReadOnly) return;

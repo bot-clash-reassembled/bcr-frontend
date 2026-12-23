@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
-import { drawPartOnCanvas } from '../src/Designer/drawing';
+import { drawPartOnCanvas, drawShieldOverlayOnCanvas } from '../src/Designer/drawing';
 import { BOT_PART_PROPERTIES, Part } from '../src/types';
 
 function createPart(overrides: Record<string, unknown> = {}) {
@@ -78,6 +78,33 @@ describe('drawPartOnCanvas shield overlay', () => {
     }));
 
     expect(ctx.fillRect.mock.invocationCallOrder.at(-1)).toBeLessThan(ctx.arc.mock.invocationCallOrder[0]);
+  });
+
+  it('draws the shield alone on a transparent overlay canvas', () => {
+    const ctx = {
+      save: vi.fn(),
+      restore: vi.fn(),
+      fillRect: vi.fn(),
+      beginPath: vi.fn(),
+      arc: vi.fn(),
+      fill: vi.fn(),
+      stroke: vi.fn(),
+    } as unknown as CanvasRenderingContext2D;
+    const canvas = {
+      width: 0,
+      height: 0,
+      getContext: vi.fn().mockReturnValue(ctx),
+    } as unknown as HTMLCanvasElement;
+
+    drawShieldOverlayOnCanvas(canvas, createPart({
+      [BOT_PART_PROPERTIES.shieldPointsLeft]: 5,
+      [BOT_PART_PROPERTIES.shieldPointsMax]: 10,
+    }));
+
+    expect(canvas.width).toBe(100);
+    expect(canvas.height).toBe(100);
+    expect(ctx.arc).toHaveBeenCalledWith(50, 50, 44, 0, Math.PI * 2);
+    expect(ctx.fillRect).not.toHaveBeenCalled();
   });
 });
 
