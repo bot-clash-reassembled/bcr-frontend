@@ -72,7 +72,19 @@ function drawFlakCannon(ctx: CanvasRenderingContext2D) {
 }
 
 function drawEnergyShield(ctx: CanvasRenderingContext2D) {
-  ctx.fillStyle = '#2233ff'; ctx.fillRect(20, 20, 65, 65);
+  // ctx.fillStyle = '#34495e'; ctx.fillRect(20, 20, 60, 60);
+  // ctx.strokeStyle = '#7f8c8d'; ctx.lineWidth = 3; ctx.strokeRect(20, 20, 60, 60);
+
+  ctx.fillStyle = '#2233ff';
+  ctx.beginPath();
+  ctx.moveTo(50, 20); ctx.lineTo(76, 31); ctx.lineTo(71, 59); ctx.lineTo(50, 80); ctx.lineTo(29, 59); ctx.lineTo(24, 31);
+  ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = '#3498db'; ctx.lineWidth = 3; ctx.stroke();
+
+  ctx.fillStyle = '#85c1e9';
+  ctx.fillRect(46, 34, 8, 26);
+  ctx.fillRect(37, 44, 26, 8);
 }
 
 const drawFunctions: Record<string, (ctx: CanvasRenderingContext2D) => void> = {

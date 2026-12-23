@@ -33,7 +33,7 @@ const BOT_PART_PROPERTY_DESCRIPTIONS_COMMON = {
 
 const BOT_PART_PROPERTY_DESIGN_DESCRIPTIONS = {
     [BOT_PART_PROPERTIES.hitPointsMax]: 'Hit points',
-    [BOT_PART_PROPERTIES.shieldPointsMax]: 'Shield points: provided by nearby shield',
+    [BOT_PART_PROPERTIES.shieldPointsMax]: 'Shield points: provided by nearby shield if any',
     ...BOT_PART_PROPERTY_DESCRIPTIONS_COMMON,
 };
 

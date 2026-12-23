@@ -80,3 +80,29 @@ describe('drawPartOnCanvas shield overlay', () => {
     expect(ctx.fillRect.mock.invocationCallOrder.at(-1)).toBeLessThan(ctx.arc.mock.invocationCallOrder[0]);
   });
 });
+
+describe('drawPartOnCanvas energy shield', () => {
+  it('draws an enlarged angular energy shield without a housing', () => {
+    const ctx = drawPart(createPart({
+      [BOT_PART_PROPERTIES.partDrawingFunction]: 'energy-shield_v1',
+    }));
+
+    expect(ctx.fillRect).toHaveBeenCalledWith(46, 34, 8, 26);
+    expect(ctx.fillRect).toHaveBeenCalledWith(37, 44, 26, 8);
+    expect(ctx.fillRect).not.toHaveBeenCalledWith(20, 20, 60, 60);
+    expect(ctx.strokeRect).not.toHaveBeenCalledWith(20, 20, 60, 60);
+    expect(ctx.lineTo).toHaveBeenCalledWith(76, 31);
+    expect(ctx.lineTo).toHaveBeenCalledWith(50, 80);
+  });
+
+  it('draws the optional shield-points overlay over the energy-shield emblem', () => {
+    const ctx = drawPart(createPart({
+      [BOT_PART_PROPERTIES.partDrawingFunction]: 'energy-shield_v1',
+      [BOT_PART_PROPERTIES.shieldPointsLeft]: 5,
+      [BOT_PART_PROPERTIES.shieldPointsMax]: 10,
+    }));
+
+    expect(ctx.arc).toHaveBeenCalledWith(50, 50, 44, 0, Math.PI * 2);
+    expect(ctx.arc.mock.invocationCallOrder[0]).toBeGreaterThan(ctx.fillRect.mock.invocationCallOrder.at(-1)!);
+  });
+});
