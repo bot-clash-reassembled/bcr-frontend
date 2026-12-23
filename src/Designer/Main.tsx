@@ -9,7 +9,8 @@ import {
     ApiParticipation,
     BOT_PART_PROPERTIES
 } from '../types';
-import { ROCKET_MASK, GRID_SIZE, ApiDesignTemplate } from './types';
+import { GRID_SIZE, ApiDesignTemplate } from './types';
+import { placePart } from './placement';
 import { useCalculateDesignStats } from './hooks';
 import { PartsList } from './PartsList';
 import { Grid } from './Grid';
@@ -210,32 +211,28 @@ export const Main: React.FC = () => {
     const handleInventoryPartDoubleClick = (partIndex: number) => {
         if (isCurrentSlotReadonly) return;
 
+        const part = partsRegistry[partIndex];
+        if (!part) return;
+
         const center = Math.floor(GRID_SIZE / 2);
-        let bestCell: number | null = null;
+        let bestPlacement: Record<number, Part> | null = null;
         let minDistance = Infinity;
 
         for (let i = 0; i < GRID_SIZE * GRID_SIZE; i++) {
             const row = Math.floor(i / GRID_SIZE);
             const col = i % GRID_SIZE;
+            const newPlacedParts = placePart(placedParts, i, part);
 
-            if (ROCKET_MASK[row]?.[col] === 1 && placedParts[i] === undefined) {
+            if (newPlacedParts) {
                 const distance = Math.sqrt(Math.pow(row - center, 2) + Math.pow(col - center, 2));
                 if (distance < minDistance) {
                     minDistance = distance;
-                    bestCell = i;
+                    bestPlacement = newPlacedParts;
                 }
             }
         }
 
-        if (bestCell !== null) {
-            const part = partsRegistry[partIndex];
-            if (part) {
-                setPlacedParts({
-                    ...placedParts,
-                    [bestCell]: part,
-                });
-            }
-        }
+        if (bestPlacement) setPlacedParts(bestPlacement);
     };
 
     const handleClear = () => {

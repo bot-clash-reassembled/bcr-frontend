@@ -3,6 +3,7 @@ import { Part, BOT_PART_PROPERTIES } from "../types";
 import { GRID_SIZE, PartDragData, ROCKET_MASK } from "./types";
 import { PartCanvas } from "./PartCanvas";
 import { Explosion } from "../drawing";
+import { movePart, placePart, removePart } from "./placement";
 
 interface GridProps {
     isReadOnly: boolean;
@@ -136,34 +137,21 @@ export const Grid: React.FC<GridProps> = ({
         e.preventDefault();
         setDragOverCell(null);
 
-        const row = Math.floor(targetGridIndex / GRID_SIZE);
-        const col = targetGridIndex % GRID_SIZE;
-        const isAvailable = ROCKET_MASK[row]?.[col] === 1;
-        const isOccupied = placedParts[targetGridIndex] !== undefined;
-
-        if (isOccupied) return;
-
         try {
             const data: PartDragData = JSON.parse(e.dataTransfer.getData('application/json'));
             const sourceIndex = data.existingGridIndex;
 
-            const newPlacedParts = { ...placedParts };
-            let updateParts = false;
             if (sourceIndex !== undefined) {
-                delete newPlacedParts[sourceIndex];
-                updateParts = true;
+                const newPlacedParts = movePart(placedParts, sourceIndex, targetGridIndex);
+                if (newPlacedParts && newPlacedParts !== placedParts) setPlacedParts(newPlacedParts);
+                return;
             }
 
-            if (isAvailable) {
-                const partIndex = data.partListIndex;
-                const part = partsRegistry[partIndex];
-                if (part) {
-                    newPlacedParts[targetGridIndex] = part;
-                    updateParts = true;
-                }
-            }
+            const part = partsRegistry[data.partListIndex];
+            if (!part) return;
 
-            if (updateParts) setPlacedParts(newPlacedParts);
+            const newPlacedParts = placePart(placedParts, targetGridIndex, part);
+            if (newPlacedParts) setPlacedParts(newPlacedParts);
         } catch (err) {
             console.error('Drop failed', err);
         }
@@ -171,9 +159,7 @@ export const Grid: React.FC<GridProps> = ({
 
     const onDoubleClick = (gridIndex: number) => {
         if (isReadOnly) return;
-        const newPlacedParts = { ...placedParts };
-        delete newPlacedParts[gridIndex];
-        setPlacedParts(newPlacedParts);
+        setPlacedParts(removePart(placedParts, gridIndex));
         setHoveredPart(null);
     };
 

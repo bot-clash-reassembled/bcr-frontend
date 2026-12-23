@@ -62,6 +62,7 @@ export interface Part {
   [BOT_PART_PROPERTIES.partCategory]?: string;
   [BOT_PART_PROPERTIES.shieldPointsMax]?: number;
   [BOT_PART_PROPERTIES.shieldPointsLeft]?: number;
+  [BOT_PART_PROPERTIES.shieldPointsCoverage]?: number;
 }
 
 export interface UiBattle {
