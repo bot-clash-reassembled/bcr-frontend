@@ -7,9 +7,10 @@ interface PartCanvasProps {
   className?: string;
   draggable?: boolean;
   onDragStart?: (e: React.DragEvent) => void;
+  onDragEnd?: () => void;
 }
 
-export const PartCanvas: React.FC<PartCanvasProps> = ({ part, className, draggable, onDragStart }) => {
+export const PartCanvas: React.FC<PartCanvasProps> = ({ part, className, draggable, onDragStart, onDragEnd }) => {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -24,6 +25,7 @@ export const PartCanvas: React.FC<PartCanvasProps> = ({ part, className, draggab
       className={className}
       draggable={draggable}
       onDragStart={onDragStart}
+      onDragEnd={onDragEnd}
     />
   );
 };

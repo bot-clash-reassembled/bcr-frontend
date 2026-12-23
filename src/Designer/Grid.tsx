@@ -10,6 +10,8 @@ interface GridProps {
     isExploringBattleResult?: boolean;
     placedParts: Record<number, Part>;
     partsRegistry: Part[];
+    dragData: PartDragData | null;
+    setDragData: (dragData: PartDragData | null) => void;
     setPlacedParts: (placedParts: Record<number, Part>) => void;
     setHoveredPart: (part: Part) => void;
     onUseRandomDesignTemplate: () => void;
@@ -23,6 +25,8 @@ export const Grid: React.FC<GridProps> = ({
     isExploringBattleResult = false,
     placedParts,
     partsRegistry,
+    dragData,
+    setDragData,
     setPlacedParts,
     setHoveredPart,
     onUseRandomDesignTemplate,
@@ -32,6 +36,10 @@ export const Grid: React.FC<GridProps> = ({
     const explosionsRef = useRef<Explosion[]>([]);
     const timeoutsRef = useRef<ReturnType<typeof setTimeout>[]>([]);
     const hasAnimatedRef = useRef(false);
+
+    useEffect(() => {
+        if (dragData === null) setDragOverCell(null);
+    }, [dragData]);
 
     useEffect(() => {
         if (!isExploringBattleResult) return;
@@ -130,6 +138,7 @@ export const Grid: React.FC<GridProps> = ({
             existingGridIndex: sourceGridIndex,
         };
         e.dataTransfer.setData('application/json', JSON.stringify(dragData));
+        setDragData(dragData);
     };
 
     const onDrop = (e: React.DragEvent, targetGridIndex: number) => {
@@ -154,7 +163,24 @@ export const Grid: React.FC<GridProps> = ({
             if (newPlacedParts) setPlacedParts(newPlacedParts);
         } catch (err) {
             console.error('Drop failed', err);
+        } finally {
+            setDragData(null);
         }
+    };
+
+    const isDropAllowed = (targetGridIndex: number) => {
+        if (!dragData) {
+            const row = Math.floor(targetGridIndex / GRID_SIZE);
+            const col = targetGridIndex % GRID_SIZE;
+            return ROCKET_MASK[row]?.[col] === 1 && placedParts[targetGridIndex] === undefined;
+        }
+
+        if (dragData.existingGridIndex !== undefined) {
+            return movePart(placedParts, dragData.existingGridIndex, targetGridIndex) !== null;
+        }
+
+        const draggedPart = partsRegistry[dragData.partListIndex];
+        return draggedPart !== undefined && placePart(placedParts, targetGridIndex, draggedPart) !== null;
     };
 
     const onDoubleClick = (gridIndex: number) => {
@@ -183,6 +209,7 @@ export const Grid: React.FC<GridProps> = ({
                         const isAvailable = ROCKET_MASK[row]?.[col] === 1;
                         const part = placedParts[i];
                         const isDragOver = dragOverCell === i;
+                        const isDropInvalid = isDragOver && !isDropAllowed(i);
 
                         return (
                             <div
@@ -190,7 +217,7 @@ export const Grid: React.FC<GridProps> = ({
                                 className={`w-10 h-10 flex justify-center items-center relative
                                   ${!isAvailable ? 'bg-[#3d1a1a]' : 'bg-[#222]'}
                                   ${isDragOver ? 'bg-[#333] outline outline-2 outline-[#3498db] z-10' : ''}
-                                  ${isDragOver && (!isAvailable || part) ? 'outline-[#e74c3c]' : ''}
+                                  ${isDropInvalid ? 'outline-[#e74c3c]' : ''}
                                 `}
                                 onDragOver={(e) => {
                                     if (isReadOnly) return;
@@ -221,9 +248,10 @@ export const Grid: React.FC<GridProps> = ({
                                             const partIndex = partsRegistry.findIndex(p => p[BOT_PART_PROPERTIES.partId] === partId);
                                             onDragStart(e, partIndex, i);
                                         }}
+                                        onDragEnd={() => setDragData(null)}
                                     />
                                 )}
-                                {isDragOver && (!isAvailable || part) && (
+                                {isDropInvalid && (
                                     <div className="absolute text-[#e74c3c] text-2xl font-bold pointer-events-none z-10">✕</div>
                                 )}
                             </div>

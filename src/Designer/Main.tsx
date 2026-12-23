@@ -9,8 +9,8 @@ import {
     ApiParticipation,
     BOT_PART_PROPERTIES
 } from '../types';
-import { GRID_SIZE, ApiDesignTemplate } from './types';
-import { placePart } from './placement';
+import { GRID_SIZE, ApiDesignTemplate, PartDragData } from './types';
+import { initializeShieldPoints, placePart } from './placement';
 import { useCalculateDesignStats } from './hooks';
 import { PartsList } from './PartsList';
 import { Grid } from './Grid';
@@ -39,6 +39,7 @@ export const Main: React.FC = () => {
     const [designStateSnapshot, setDesignStateSnapshot] = useState({});
     const [partsRegistry, setPartsRegistry] = useState<Part[]>([]);
     const [designTemplatesRegistry, setDesignTemplatesRegistry] = useState<ApiDesignTemplate[]>([]);
+    const [dragData, setDragData] = useState<PartDragData | null>(null);
     const [hoveredPart, setHoveredPart] = useState<Part | null>(null);
     const [selectedLibraryPart, setSelectedLibraryPart] = useState<Part | null>(null);
     const [selectedDesignPart, setSelectedDesignPart] = useState<Part | null>(null);
@@ -94,10 +95,12 @@ export const Main: React.FC = () => {
     const handleSaveResult = (data: ApiDesign) => {
         localStorage.setItem(`${LOCAL_STORAGE_KEYS.designSlot_PREFIX}${selectedSlot}`, JSON.stringify(data));
         setDesignId(data.id);
+        const initializedParts = initializeShieldPoints(data.parts);
+        setPlacedParts(initializedParts);
         setDesignStateSnapshot({
             designName: data.name,
             designColor: data.color,
-            placedParts: data.parts,
+            placedParts: initializedParts,
         });
     };
 
@@ -185,11 +188,12 @@ export const Main: React.FC = () => {
                 setDesignId(design.id);
                 setDesignName(design.name);
                 setDesignColor(design.color);
-                setPlacedParts(design.parts);
+                const loadedParts = isExploringBattleResult ? design.parts : initializeShieldPoints(design.parts);
+                setPlacedParts(loadedParts);
                 setDesignStateSnapshot({
                     designName: design.name,
                     designColor: design.color,
-                    placedParts: design.parts,
+                    placedParts: loadedParts,
                 });
             } catch (e) {
                 // TODO: Implement better error handling
@@ -259,7 +263,7 @@ export const Main: React.FC = () => {
         if (designTemplatesRegistry.length === 0) return;
         const randomIndex = Math.floor(Math.random() * designTemplatesRegistry.length);
         const template = designTemplatesRegistry[randomIndex];
-        setPlacedParts(template.parts);
+        setPlacedParts(initializeShieldPoints(template.parts));
     };
 
     const handleNewSlotSelected = (newSlot: number) => {
@@ -390,6 +394,8 @@ export const Main: React.FC = () => {
                         partsRegistry={partsRegistry}
                         setHoveredPart={selectLibraryPart}
                         onInventoryPartDoubleClick={handleInventoryPartDoubleClick}
+                        onPartDragStart={(partIndex) => setDragData({ partListIndex: partIndex })}
+                        onPartDragEnd={() => setDragData(null)}
                     />}
 
                     <div className="flex-1 min-h-0 flex flex-col bg-[#111] overflow-auto relative">
@@ -446,6 +452,8 @@ export const Main: React.FC = () => {
                             isExploringBattleResult={isExploringBattleResult}
                             placedParts={placedParts}
                             partsRegistry={partsRegistry}
+                            dragData={dragData}
+                            setDragData={setDragData}
                             setPlacedParts={setPlacedParts}
                             setHoveredPart={selectGridPart}
                             onUseRandomDesignTemplate={handleUseRandomDesignTemplate}

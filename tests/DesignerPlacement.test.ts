@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { BOT_PART_PROPERTIES, Part } from '../src/types';
-import { movePart, placePart, removePart } from '../src/Designer/placement';
+import { initializeShieldPoints, movePart, placePart, removePart } from '../src/Designer/placement';
 
 const coverage = BOT_PART_PROPERTIES.shieldPointsCoverage;
 const shieldMax = BOT_PART_PROPERTIES.shieldPointsMax;
@@ -17,6 +17,53 @@ function createPart(overrides: Record<string, unknown> = {}) {
 }
 
 describe('Designer part placement', () => {
+  it('initializes shield points for occupied neighbors without mutating the loaded design', () => {
+    const shield = createPart({ [coverage]: 7 });
+    const coveredPart = createPart();
+    const placedParts = { 40: shield, 41: coveredPart };
+
+    const result = initializeShieldPoints(placedParts);
+
+    expect(result[41][shieldLeft]).toBe(7);
+    expect(result[41][shieldMax]).toBe(7);
+    expect(placedParts[41]).toBe(coveredPart);
+    expect(coveredPart[shieldLeft]).toBeUndefined();
+  });
+
+  it('initializes zero coverage and stays within the grid boundary', () => {
+    const placedParts = {
+      4: createPart({ [coverage]: 0 }),
+      3: createPart(),
+      5: createPart(),
+      12: createPart(),
+      13: createPart(),
+      14: createPart(),
+      21: createPart(),
+    };
+
+    const result = initializeShieldPoints(placedParts);
+
+    for (const index of [3, 5, 12, 13, 14]) {
+      expect(result[index][shieldLeft]).toBe(0);
+      expect(result[index][shieldMax]).toBe(0);
+    }
+    expect(result[21][shieldLeft]).toBeUndefined();
+  });
+
+  it('preserves all parts and resolves legacy overlapping coverage by lowest grid index', () => {
+    const firstShield = createPart({ [coverage]: 3 });
+    const secondShield = createPart({ [coverage]: 8 });
+    const coveredPart = createPart();
+    const placedParts = { 40: secondShield, 38: firstShield, 39: coveredPart };
+
+    const result = initializeShieldPoints(placedParts);
+
+    expect(Object.keys(result)).toHaveLength(3);
+    expect(result[39][shieldLeft]).toBe(3);
+    expect(result[39][shieldMax]).toBe(3);
+    expect(result[40]).toBeDefined();
+    expect(result[38]).toBeDefined();
+  });
   it('applies shield coverage to all eight occupied neighboring cells', () => {
     const neighboringParts: Record<number, Part> = {};
     for (const index of [30, 31, 32, 39, 41, 48, 49, 50]) {

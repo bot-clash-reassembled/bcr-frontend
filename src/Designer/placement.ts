@@ -38,6 +38,33 @@ function withoutShieldPoints(part: Part): Part {
   return partWithoutShieldPoints;
 }
 
+export function initializeShieldPoints(placedParts: Record<number, Part>): Record<number, Part> {
+  const initializedParts = Object.fromEntries(
+    Object.entries(placedParts).map(([index, part]) => [index, withoutShieldPoints(part)]),
+  ) as Record<number, Part>;
+  const coveredIndexes = new Set<number>();
+  const shieldIndexes = Object.keys(placedParts).map(Number).sort((a, b) => a - b);
+
+  for (const shieldIndex of shieldIndexes) {
+    const coverage = placedParts[shieldIndex][BOT_PART_PROPERTIES.shieldPointsCoverage];
+    if (coverage === undefined) continue;
+
+    for (const neighborIndex of getNeighborCellIndexes(shieldIndex)) {
+      const neighbor = initializedParts[neighborIndex];
+      if (!neighbor || coveredIndexes.has(neighborIndex)) continue;
+
+      initializedParts[neighborIndex] = {
+        ...neighbor,
+        [BOT_PART_PROPERTIES.shieldPointsMax]: coverage,
+        [BOT_PART_PROPERTIES.shieldPointsLeft]: coverage,
+      };
+      coveredIndexes.add(neighborIndex);
+    }
+  }
+
+  return initializedParts;
+}
+
 function hasShieldPoints(part: Part) {
   return part[BOT_PART_PROPERTIES.shieldPointsMax] !== undefined || part[BOT_PART_PROPERTIES.shieldPointsLeft] !== undefined;
 }
