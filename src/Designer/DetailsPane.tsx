@@ -56,6 +56,17 @@ const PropertyInfo = ({
 
     let propertyValue = hoveredPart[propertyKey];
 
+    if (propertyKey === BOT_PART_PROPERTIES.damageHpBase) {
+        const affectsPoints = hoveredPart[BOT_PART_PROPERTIES.damageAffectsPoints];
+        if (typeof affectsPoints === 'string' && affectsPoints !== 'both') {
+            let suffix = undefined;
+            if (affectsPoints === 'shield') {
+                suffix = 'only shields';
+            }
+            if (!!suffix) propertyValue = `${propertyValue} (${suffix})`;
+        }
+    }
+
     if (propertyKey === BOT_PART_PROPERTIES.damageSplashFunction) {
         const splashParams = hoveredPart[BOT_PART_PROPERTIES.damageSplashParams];
         if (typeof splashParams === 'number') {

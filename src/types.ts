@@ -23,6 +23,7 @@ export const BOT_PART_PROPERTIES = {
   shieldPointsLeft: 'shield_points.left',
   shieldPointsCoverage: 'shield_points.coverage',
   shieldPointsRegenRate: 'shield_points.regen_rate',
+  damageAffectsPoints: 'damage.affects_points',
 } as const;
 
 export const LOCAL_STORAGE_KEYS = {
@@ -63,6 +64,7 @@ export interface Part {
   [BOT_PART_PROPERTIES.shieldPointsMax]?: number;
   [BOT_PART_PROPERTIES.shieldPointsLeft]?: number;
   [BOT_PART_PROPERTIES.shieldPointsCoverage]?: number;
+  [BOT_PART_PROPERTIES.damageAffectsPoints]?: string;
 }
 
 export interface UiBattle {

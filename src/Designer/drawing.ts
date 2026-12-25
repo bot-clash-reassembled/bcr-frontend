@@ -72,9 +72,6 @@ function drawFlakCannon(ctx: CanvasRenderingContext2D) {
 }
 
 function drawEnergyShield(ctx: CanvasRenderingContext2D) {
-  // ctx.fillStyle = '#34495e'; ctx.fillRect(20, 20, 60, 60);
-  // ctx.strokeStyle = '#7f8c8d'; ctx.lineWidth = 3; ctx.strokeRect(20, 20, 60, 60);
-
   ctx.fillStyle = '#2233ff';
   ctx.beginPath();
   ctx.moveTo(50, 20); ctx.lineTo(76, 31); ctx.lineTo(71, 59); ctx.lineTo(50, 80); ctx.lineTo(29, 59); ctx.lineTo(24, 31);
@@ -106,6 +103,10 @@ function drawShieldOverlay(ctx: CanvasRenderingContext2D, part: Part) {
   ctx.stroke();
 }
 
+function drawEmpMissile(ctx: CanvasRenderingContext2D) {
+  ctx.fillStyle = '#aa2233'; ctx.fillRect(15, 15, 70, 70);
+}
+
 const drawFunctions: Record<string, (ctx: CanvasRenderingContext2D) => void> = {
   'cpu_v1': drawCPU,
   'engine_v1': drawEngine,
@@ -117,6 +118,7 @@ const drawFunctions: Record<string, (ctx: CanvasRenderingContext2D) => void> = {
   'nailgun_v1': drawNailGun,
   'flak-cannon_v1': drawFlakCannon,
   'energy-shield_v1': drawEnergyShield,
+  'emp-missile_v1': drawEmpMissile,
 };
 
 export function drawPartOnCanvas(canvas: HTMLCanvasElement, part: Part) {
