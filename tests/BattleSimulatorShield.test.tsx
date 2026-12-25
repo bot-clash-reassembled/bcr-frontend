@@ -1,4 +1,5 @@
-import { act, renderHook, waitFor } from '@testing-library/react';
+import { act, render, renderHook, waitFor } from '@testing-library/react';
+import type { ReactNode } from 'react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { Spaceship } from '../src/BattleSimulator/drawing';
 import { useBattleSimulator } from '../src/BattleSimulator/hooks';
@@ -23,6 +24,8 @@ function createSimulator() {
     vi.stubGlobal('fetch', fetchMock);
     vi.stubGlobal('requestAnimationFrame', vi.fn(() => 1));
     vi.stubGlobal('cancelAnimationFrame', vi.fn());
+    let messages: ReactNode[] = [];
+    let allMessages: ReactNode[] = [];
     sessionStorage.setItem(SESSION_STORAGE_KEYS.tryBattleDesign, JSON.stringify({
         id: 1,
         name: 'Alpha',
@@ -38,24 +41,32 @@ function createSimulator() {
         { current: null },
         { current: { width: 800, height: 600, getContext: () => null } },
         { current: { clientWidth: 800, clientHeight: 600 } },
-        vi.fn(),
-        vi.fn(),
+        (update: (previous: ReactNode[]) => ReactNode[]) => { messages = update(messages); },
+        (update: (previous: ReactNode[]) => ReactNode[]) => { allMessages = update(allMessages); },
         vi.fn(),
         true,
     ));
 
-    const sendEvent = async (event: object) => {
+    const sendRawEvent = async (event: string) => {
         await waitFor(() => expect(fetchMock).toHaveBeenCalled());
         const controller = streamController;
         if (!controller) throw new Error('Battle event stream is not ready');
 
         await act(async () => {
-            controller.enqueue(new TextEncoder().encode(`data: ${JSON.stringify(event)}\n`));
+            controller.enqueue(new TextEncoder().encode(`data: ${event}\n`));
             await new Promise(resolve => setTimeout(resolve, 0));
         });
     };
+    const sendEvent = (event: object) => sendRawEvent(JSON.stringify(event));
 
-    return { ship1, ship2, sendEvent, streamController: () => streamController };
+    return {
+        ship1,
+        ship2,
+        sendEvent,
+        sendRawEvent,
+        streamController: () => streamController,
+        allMessages: () => allMessages,
+    };
 }
 
 function createCanvasContext() {
@@ -95,6 +106,72 @@ afterEach(() => {
 });
 
 describe('battle simulator shields', () => {
+    it('updates hit target vitality and shield state and renders shield absorption details', async () => {
+        const { ship1, ship2, sendEvent, streamController, allMessages } = createSimulator();
+        await sendEvent({
+            event_type: 'battle.started',
+            oppenent_design: { id: 2, name: 'Beta', color: '#2ed573' },
+        });
+
+        await sendEvent({
+            event_type: 'shoot.hit',
+            event_data: {
+                shooter: 'Alpha',
+                target: 'Beta',
+                weapon: 'Flak Cannon',
+                part_hit: 'Engine',
+                splash_damage: true,
+                damage_absorbed_by_shields: true,
+                target_vitality_percentage: 72.5,
+                target_shield_ratio: 0.4,
+            },
+        });
+
+        expect(ship2.targetVitalityRatio).toBe(72.5);
+        expect(ship2.shieldRatio).toBe(0.4);
+        expect(ship1.lasers).toHaveLength(1);
+
+        await sendEvent({
+            event_type: 'shoot.hit',
+            event_data: {
+                shooter: 'Alpha',
+                target: 'Beta',
+                weapon: 'Flak Cannon',
+                part_hit: 'Engine',
+            },
+        });
+        expect(ship2.shieldRatio).toBe(0.4);
+
+        const { container } = render(<>{allMessages().map((message, index) => <div key={index}>{message}</div>)}</>);
+        expect(container.children[0]).toHaveTextContent('Bot Alpha HIT Beta into 🛡️Engine using ⚔️Flak Cannon with splash damage 💥 all damage absorbed by shields 🌐 Chance of survival 72.50%');
+        expect(container.children[1]).toHaveTextContent('Bot Alpha HIT Beta into 🛡️Engine using ⚔️Flak Cannon');
+        expect(container.children[1]).not.toHaveTextContent('absorbed by shields');
+
+        streamController()?.close();
+    });
+
+    it('updates either hit target, clamps ratios, and ignores invalid or missed-shot ratios', async () => {
+        const { ship1, ship2, sendEvent, sendRawEvent, streamController } = createSimulator();
+        await sendEvent({
+            event_type: 'battle.started',
+            oppenent_design: { id: 2, name: 'Beta', color: '#2ed573' },
+        });
+        await sendEvent({ event_type: 'battle.new_turn', event_data: { current_turn: 1, bot_shield_ratios: { Alpha: 0.6, Beta: 0.7 } } });
+        await sendEvent({ event_type: 'shoot.hit', event_data: { shooter: 'Beta', target: 'Alpha', weapon: 'Laser', part_hit: 'CPU', target_shield_ratio: -0.5 } });
+        expect(ship1.shieldRatio).toBe(0);
+        expect(ship2.shieldRatio).toBe(0.7);
+
+        await sendEvent({ event_type: 'shoot.hit', event_data: { shooter: 'Beta', target: 'Alpha', weapon: 'Laser', part_hit: 'CPU', target_shield_ratio: 1.5 } });
+        expect(ship1.shieldRatio).toBe(1);
+        await sendRawEvent('{"event_type":"shoot.hit","event_data":{"shooter":"Beta","target":"Alpha","weapon":"Laser","part_hit":"CPU","target_shield_ratio":1e999}}');
+        await sendEvent({ event_type: 'shoot.hit', event_data: { shooter: 'Beta', target: 'Alpha', weapon: 'Laser', part_hit: 'CPU', target_shield_ratio: '0.2' } });
+        await sendEvent({ event_type: 'shoot.missing', event_data: { shooter: 'Beta', target: 'Alpha', weapon: 'Laser', target_shield_ratio: 0 } });
+        expect(ship1.shieldRatio).toBe(1);
+        expect(ship2.shieldRatio).toBe(0.7);
+
+        streamController()?.close();
+    });
+
     it('updates, retains, depletes, restores, and clears streamed bot shield ratios', async () => {
         const { ship1, ship2, sendEvent, streamController } = createSimulator();
         expect(ship1.shieldRatio).toBe(0);

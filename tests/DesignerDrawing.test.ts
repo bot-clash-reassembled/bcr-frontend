@@ -158,3 +158,16 @@ describe('drawPartOnCanvas EMP missile', () => {
     expect(ctx.arc.mock.invocationCallOrder[0]).toBeGreaterThan(ctx.closePath.mock.invocationCallOrder.at(-1)!);
   });
 });
+
+describe('drawPartOnCanvas flak cannon', () => {
+  it('draws the flak cannon body, barrel, and ammunition details', () => {
+    const ctx = drawPart(createPart({
+      [BOT_PART_PROPERTIES.partDrawingFunction]: 'flak-cannon_v1',
+    }));
+
+    expect(ctx.fillRect).toHaveBeenCalledWith(20, 35, 50, 30);
+    expect(ctx.fillRect).toHaveBeenCalledWith(65, 30, 18, 40);
+    expect(ctx.fillRect).toHaveBeenCalledWith(50, 35, 7, 30);
+    expect(ctx.fillRect).toHaveBeenCalledWith(83, 40, 8, 20);
+  });
+});
