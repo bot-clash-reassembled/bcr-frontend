@@ -133,3 +133,28 @@ describe('drawPartOnCanvas energy shield', () => {
     expect(ctx.arc.mock.invocationCallOrder[0]).toBeGreaterThan(ctx.fillRect.mock.invocationCallOrder.at(-1)!);
   });
 });
+
+describe('drawPartOnCanvas EMP missile', () => {
+  it('draws a finned missile with a pointed nose and an EMP bolt', () => {
+    const ctx = drawPart(createPart({
+      [BOT_PART_PROPERTIES.partDrawingFunction]: 'emp-missile_v1',
+    }));
+
+    expect(ctx.lineTo).toHaveBeenCalledWith(17, 28);
+    expect(ctx.lineTo).toHaveBeenCalledWith(79, 50);
+    expect(ctx.lineTo).toHaveBeenCalledWith(43, 51);
+    expect(ctx.lineTo).toHaveBeenCalledWith(47, 57);
+    expect(ctx.fillRect).toHaveBeenCalledWith(25, 43, 4, 14);
+  });
+
+  it('draws the optional shield overlay over the missile', () => {
+    const ctx = drawPart(createPart({
+      [BOT_PART_PROPERTIES.partDrawingFunction]: 'emp-missile_v1',
+      [BOT_PART_PROPERTIES.shieldPointsLeft]: 5,
+      [BOT_PART_PROPERTIES.shieldPointsMax]: 10,
+    }));
+
+    expect(ctx.arc).toHaveBeenCalledWith(50, 50, 44, 0, Math.PI * 2);
+    expect(ctx.arc.mock.invocationCallOrder[0]).toBeGreaterThan(ctx.closePath.mock.invocationCallOrder.at(-1)!);
+  });
+});

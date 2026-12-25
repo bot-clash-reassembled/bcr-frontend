@@ -104,7 +104,34 @@ function drawShieldOverlay(ctx: CanvasRenderingContext2D, part: Part) {
 }
 
 function drawEmpMissile(ctx: CanvasRenderingContext2D) {
-  ctx.fillStyle = '#aa2233'; ctx.fillRect(15, 15, 70, 70);
+  ctx.fillStyle = '#287c83';
+  ctx.beginPath();
+  ctx.moveTo(29, 42); ctx.lineTo(17, 28); ctx.lineTo(44, 42);
+  ctx.closePath();
+  ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(29, 58); ctx.lineTo(17, 72); ctx.lineTo(44, 58);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.fillStyle = '#34495e';
+  ctx.beginPath();
+  ctx.moveTo(18, 42); ctx.lineTo(59, 42); ctx.lineTo(79, 50); ctx.lineTo(59, 58); ctx.lineTo(18, 58);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = '#95a5a6';
+  ctx.beginPath();
+  ctx.moveTo(59, 42); ctx.lineTo(79, 50); ctx.lineTo(59, 58);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.fillStyle = '#1abc9c';
+  ctx.fillRect(25, 43, 4, 14);
+  ctx.fillStyle = '#85c1e9';
+  ctx.beginPath();
+  ctx.moveTo(51, 43); ctx.lineTo(43, 51); ctx.lineTo(48, 51); ctx.lineTo(47, 57); ctx.lineTo(57, 47); ctx.lineTo(50, 48);
+  ctx.closePath();
+  ctx.fill();
 }
 
 const drawFunctions: Record<string, (ctx: CanvasRenderingContext2D) => void> = {
