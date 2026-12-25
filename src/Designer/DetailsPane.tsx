@@ -221,7 +221,7 @@ export const DetailsPane: React.FC<DetailsPaneProps> = ({
     const maxDamageIsValid = apSummaryIsValid && maxDamage > 0;
     const maxDamageSummary = useMemo(() => {
         if (!maxDamageIsValid) return null;
-        return `Can inflict up to ${maxDamage} HP of base damage per shot (without splash)`;
+        return `Can inflict up to ${maxDamage} HP of base damage per shot (splash excluded if any)`;
     }, [APSummary, maxDamage]);
 
     const powerIsValid = totalPower >= 0;
