@@ -30,7 +30,6 @@ export function useBattleSimulator(
 
     const explosionsRef = useRef<Explosion[]>([]);
     const starsRef = useRef<{x: number, y: number, size: number, opacity: number}[]>([]);
-    const battleStarted = useRef(false);
 
     useEffect(() => {
         const ship1 = ship1Ref.current;
@@ -153,6 +152,7 @@ export function useBattleSimulator(
             return `${colorCssClass} font-bold`;
         }
 
+        const abortController = new AbortController();
         const startBattle = async () => {
             try {
                 const url = isReplay
@@ -165,6 +165,7 @@ export function useBattleSimulator(
                         headers: { 'Content-Type': 'application/json' },
                         body: JSON.stringify({ user_design_id: tryDesign.id })
                     };
+                options['signal'] = abortController.signal;
 
                 const response = await fetch(url, options);
 
@@ -204,6 +205,13 @@ export function useBattleSimulator(
                                             ship2.setVitality(data.event_data.target_vitality_percentage);
                                         }
                                     }
+                                    if (typeof data.event_data.target_shield_ratio === 'number' && Number.isFinite(data.event_data.target_shield_ratio)) {
+                                        if (ship1.name === targetBotName) {
+                                            ship1.setShieldRatio(data.event_data.target_shield_ratio);
+                                        } else if (ship2.name === targetBotName) {
+                                            ship2.setShieldRatio(data.event_data.target_shield_ratio);
+                                        }
+                                    }
 
                                     renderedMessage = (<>
                                         <span>Bot </span>
@@ -235,6 +243,7 @@ export function useBattleSimulator(
                                     defeatedShip.showHealthBar = false;
                                     defeatedShip.isMoving = false;
                                     defeatedShip.setVitality(0);
+                                    defeatedShip.setShieldRatio(0);
                                     for (let i = 0; i < 5; i++) {
                                         setTimeout(() => {
                                             explosionsRef.current.push(new Explosion(
@@ -252,6 +261,8 @@ export function useBattleSimulator(
                                 ship2.showHealthBar = false;
                                 ship1.isMoving = false;
                                 ship2.isMoving = false;
+                                ship1.setShieldRatio(0);
+                                ship2.setShieldRatio(0);
                                 if (data.event_data.is_tie) {
                                     renderedMessage = <>Battle finished ⌛ It's a tie</>;
                                 } else {
@@ -261,6 +272,17 @@ export function useBattleSimulator(
                             } else if (data.event_type === 'battle.new_turn') {
                                 if (!ship1.showHealthBar) ship1.showHealthBar = true;
                                 if (!ship2.showHealthBar) ship2.showHealthBar = true;
+                                const shieldRatios = data.event_data?.bot_shield_ratios;
+                                if (shieldRatios && typeof shieldRatios === 'object' && !Array.isArray(shieldRatios)) {
+                                    [ship1, ship2].forEach(ship => {
+                                        if (Object.prototype.hasOwnProperty.call(shieldRatios, ship.name)) {
+                                            const ratio = shieldRatios[ship.name];
+                                            if (typeof ratio === 'number' && Number.isFinite(ratio)) {
+                                                ship.setShieldRatio(ratio);
+                                            }
+                                        }
+                                    });
+                                }
                                 renderedMessage = <>About to start turn <span className="text-[#cda314] font-bold">{data.event_data.current_turn}</span></>;
                             }
 
@@ -288,18 +310,16 @@ export function useBattleSimulator(
                     }
                 }
             } catch (e) {
-                console.error(e);
+                if (e.name !== 'AbortError') console.error(e);
             }
         };
 
-        if (!battleStarted.current && screenWidthAboveThreshold) {
-            startBattle();
-            battleStarted.current = true;
-        }
+        if (screenWidthAboveThreshold) startBattle();
 
         return () => {
             window.removeEventListener('resize', resize);
             cancelAnimationFrame(animationFrameId);
+            abortController.abort();
         };
     }, []);
 }
