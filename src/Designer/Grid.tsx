@@ -3,12 +3,15 @@ import { Part, BOT_PART_PROPERTIES } from "../types";
 import { GRID_SIZE, PartDragData, ROCKET_MASK } from "./types";
 import { PartCanvas } from "./PartCanvas";
 import { Explosion } from "../drawing";
+import { movePart, placePart, removePart } from "./placement";
 
 interface GridProps {
     isReadOnly: boolean;
     isExploringBattleResult?: boolean;
     placedParts: Record<number, Part>;
     partsRegistry: Part[];
+    dragData: PartDragData | null;
+    setDragData: (dragData: PartDragData | null) => void;
     setPlacedParts: (placedParts: Record<number, Part>) => void;
     setHoveredPart: (part: Part) => void;
     onUseRandomDesignTemplate: () => void;
@@ -16,12 +19,15 @@ interface GridProps {
 
 const PADDING = 50;
 const EXPLOSION_INTERVAL = 400;
+const SHIELD_POP_DURATION = 600;
 
 export const Grid: React.FC<GridProps> = ({
     isReadOnly,
     isExploringBattleResult = false,
     placedParts,
     partsRegistry,
+    dragData,
+    setDragData,
     setPlacedParts,
     setHoveredPart,
     onUseRandomDesignTemplate,
@@ -29,8 +35,10 @@ export const Grid: React.FC<GridProps> = ({
     const [dragOverCell, setDragOverCell] = useState<number | null>(null);
     const canvasRef = useRef<HTMLCanvasElement>(null);
     const explosionsRef = useRef<Explosion[]>([]);
-    const timeoutsRef = useRef<ReturnType<typeof setTimeout>[]>([]);
-    const hasAnimatedRef = useRef(false);
+
+    useEffect(() => {
+        if (dragData === null) setDragOverCell(null);
+    }, [dragData]);
 
     useEffect(() => {
         if (!isExploringBattleResult) return;
@@ -63,11 +71,20 @@ export const Grid: React.FC<GridProps> = ({
     useEffect(() => {
         if (!isExploringBattleResult) return;
         if (Object.keys(placedParts).length === 0) return;
-        if (hasAnimatedRef.current) return;
-
-        hasAnimatedRef.current = true;
 
         const color = '#ff4757';
+        const timeouts: ReturnType<typeof setTimeout>[] = [];
+        const scheduleExplosion = (callback: () => void, delay: number) => {
+            timeouts.push(setTimeout(callback, delay));
+        };
+        const hasDepletedShield = Object.values(placedParts).some((part) => {
+            const shieldPointsMax = part[BOT_PART_PROPERTIES.shieldPointsMax];
+            const shieldPointsLeft = part[BOT_PART_PROPERTIES.shieldPointsLeft];
+            return shieldPointsMax !== undefined
+                && shieldPointsLeft !== undefined
+                && shieldPointsLeft < shieldPointsMax;
+        });
+        const shieldPopDelay = hasDepletedShield ? SHIELD_POP_DURATION : 0;
         const damagedCells: number[] = [];
         const destroyedCells: number[] = [];
 
@@ -92,10 +109,9 @@ export const Grid: React.FC<GridProps> = ({
             const cx = PADDING + 1 + col * 41 + 20;
             const cy = PADDING + 1 + row * 41 + 20;
 
-            const timer = setTimeout(() => {
+            scheduleExplosion(() => {
                 explosionsRef.current.push(new Explosion(cx, cy, color));
-            }, k * EXPLOSION_INTERVAL);
-            timeoutsRef.current.push(timer);
+            }, shieldPopDelay + k * EXPLOSION_INTERVAL);
         });
 
         const damagedAnimationDuration = damagedCells.length * EXPLOSION_INTERVAL;
@@ -107,18 +123,16 @@ export const Grid: React.FC<GridProps> = ({
             const cy = PADDING + 1 + row * 41 + 20;
 
             for (let i = 0; i < 3; i++) {
-                const timer = setTimeout(() => {
+                scheduleExplosion(() => {
                     const offsetX = i === 0 ? 0 : (Math.random() - 0.5) * 20;
                     const offsetY = i === 0 ? 0 : (Math.random() - 0.5) * 20;
                     explosionsRef.current.push(new Explosion(cx + offsetX, cy + offsetY, color));
-                }, damagedAnimationDuration + i * EXPLOSION_INTERVAL);
-                timeoutsRef.current.push(timer);
+                }, shieldPopDelay + damagedAnimationDuration + i * EXPLOSION_INTERVAL);
             }
         });
 
         return () => {
-            timeoutsRef.current.forEach(clearTimeout);
-            timeoutsRef.current = [];
+            timeouts.forEach(clearTimeout);
         };
     }, [isExploringBattleResult, placedParts]);
 
@@ -129,6 +143,7 @@ export const Grid: React.FC<GridProps> = ({
             existingGridIndex: sourceGridIndex,
         };
         e.dataTransfer.setData('application/json', JSON.stringify(dragData));
+        setDragData(dragData);
     };
 
     const onDrop = (e: React.DragEvent, targetGridIndex: number) => {
@@ -136,44 +151,46 @@ export const Grid: React.FC<GridProps> = ({
         e.preventDefault();
         setDragOverCell(null);
 
-        const row = Math.floor(targetGridIndex / GRID_SIZE);
-        const col = targetGridIndex % GRID_SIZE;
-        const isAvailable = ROCKET_MASK[row]?.[col] === 1;
-        const isOccupied = placedParts[targetGridIndex] !== undefined;
-
-        if (isOccupied) return;
-
         try {
             const data: PartDragData = JSON.parse(e.dataTransfer.getData('application/json'));
             const sourceIndex = data.existingGridIndex;
 
-            const newPlacedParts = { ...placedParts };
-            let updateParts = false;
             if (sourceIndex !== undefined) {
-                delete newPlacedParts[sourceIndex];
-                updateParts = true;
+                const newPlacedParts = movePart(placedParts, sourceIndex, targetGridIndex);
+                if (newPlacedParts && newPlacedParts !== placedParts) setPlacedParts(newPlacedParts);
+                return;
             }
 
-            if (isAvailable) {
-                const partIndex = data.partListIndex;
-                const part = partsRegistry[partIndex];
-                if (part) {
-                    newPlacedParts[targetGridIndex] = part;
-                    updateParts = true;
-                }
-            }
+            const part = partsRegistry[data.partListIndex];
+            if (!part) return;
 
-            if (updateParts) setPlacedParts(newPlacedParts);
+            const newPlacedParts = placePart(placedParts, targetGridIndex, part);
+            if (newPlacedParts) setPlacedParts(newPlacedParts);
         } catch (err) {
             console.error('Drop failed', err);
+        } finally {
+            setDragData(null);
         }
+    };
+
+    const isDropAllowed = (targetGridIndex: number) => {
+        if (!dragData) {
+            const row = Math.floor(targetGridIndex / GRID_SIZE);
+            const col = targetGridIndex % GRID_SIZE;
+            return ROCKET_MASK[row]?.[col] === 1 && placedParts[targetGridIndex] === undefined;
+        }
+
+        if (dragData.existingGridIndex !== undefined) {
+            return movePart(placedParts, dragData.existingGridIndex, targetGridIndex) !== null;
+        }
+
+        const draggedPart = partsRegistry[dragData.partListIndex];
+        return draggedPart !== undefined && placePart(placedParts, targetGridIndex, draggedPart) !== null;
     };
 
     const onDoubleClick = (gridIndex: number) => {
         if (isReadOnly) return;
-        const newPlacedParts = { ...placedParts };
-        delete newPlacedParts[gridIndex];
-        setPlacedParts(newPlacedParts);
+        setPlacedParts(removePart(placedParts, gridIndex));
         setHoveredPart(null);
     };
 
@@ -197,6 +214,7 @@ export const Grid: React.FC<GridProps> = ({
                         const isAvailable = ROCKET_MASK[row]?.[col] === 1;
                         const part = placedParts[i];
                         const isDragOver = dragOverCell === i;
+                        const isDropInvalid = isDragOver && !isDropAllowed(i);
 
                         return (
                             <div
@@ -204,7 +222,7 @@ export const Grid: React.FC<GridProps> = ({
                                 className={`w-10 h-10 flex justify-center items-center relative
                                   ${!isAvailable ? 'bg-[#3d1a1a]' : 'bg-[#222]'}
                                   ${isDragOver ? 'bg-[#333] outline outline-2 outline-[#3498db] z-10' : ''}
-                                  ${isDragOver && (!isAvailable || part) ? 'outline-[#e74c3c]' : ''}
+                                  ${isDropInvalid ? 'outline-[#e74c3c]' : ''}
                                 `}
                                 onDragOver={(e) => {
                                     if (isReadOnly) return;
@@ -228,6 +246,10 @@ export const Grid: React.FC<GridProps> = ({
                                     <PartCanvas
                                         part={part}
                                         className="w-full h-full"
+                                        animateShieldOverlay={isExploringBattleResult
+                                            && part[BOT_PART_PROPERTIES.shieldPointsMax] !== undefined
+                                            && part[BOT_PART_PROPERTIES.shieldPointsLeft] !== undefined
+                                            && part[BOT_PART_PROPERTIES.shieldPointsLeft] < part[BOT_PART_PROPERTIES.shieldPointsMax]}
                                         draggable={!isReadOnly}
                                         onDragStart={(e) => {
                                             if (isReadOnly) return;
@@ -235,9 +257,10 @@ export const Grid: React.FC<GridProps> = ({
                                             const partIndex = partsRegistry.findIndex(p => p[BOT_PART_PROPERTIES.partId] === partId);
                                             onDragStart(e, partIndex, i);
                                         }}
+                                        onDragEnd={() => setDragData(null)}
                                     />
                                 )}
-                                {isDragOver && (!isAvailable || part) && (
+                                {isDropInvalid && (
                                     <div className="absolute text-[#e74c3c] text-2xl font-bold pointer-events-none z-10">✕</div>
                                 )}
                             </div>

@@ -9,7 +9,8 @@ import {
     ApiParticipation,
     BOT_PART_PROPERTIES
 } from '../types';
-import { ROCKET_MASK, GRID_SIZE, ApiDesignTemplate } from './types';
+import { GRID_SIZE, ApiDesignTemplate, PartDragData } from './types';
+import { initializeShieldPoints, placePart } from './placement';
 import { useCalculateDesignStats } from './hooks';
 import { PartsList } from './PartsList';
 import { Grid } from './Grid';
@@ -38,6 +39,7 @@ export const Main: React.FC = () => {
     const [designStateSnapshot, setDesignStateSnapshot] = useState({});
     const [partsRegistry, setPartsRegistry] = useState<Part[]>([]);
     const [designTemplatesRegistry, setDesignTemplatesRegistry] = useState<ApiDesignTemplate[]>([]);
+    const [dragData, setDragData] = useState<PartDragData | null>(null);
     const [hoveredPart, setHoveredPart] = useState<Part | null>(null);
     const [selectedLibraryPart, setSelectedLibraryPart] = useState<Part | null>(null);
     const [selectedDesignPart, setSelectedDesignPart] = useState<Part | null>(null);
@@ -93,10 +95,12 @@ export const Main: React.FC = () => {
     const handleSaveResult = (data: ApiDesign) => {
         localStorage.setItem(`${LOCAL_STORAGE_KEYS.designSlot_PREFIX}${selectedSlot}`, JSON.stringify(data));
         setDesignId(data.id);
+        const initializedParts = initializeShieldPoints(data.parts);
+        setPlacedParts(initializedParts);
         setDesignStateSnapshot({
             designName: data.name,
             designColor: data.color,
-            placedParts: data.parts,
+            placedParts: initializedParts,
         });
     };
 
@@ -184,11 +188,12 @@ export const Main: React.FC = () => {
                 setDesignId(design.id);
                 setDesignName(design.name);
                 setDesignColor(design.color);
-                setPlacedParts(design.parts);
+                const loadedParts = isExploringBattleResult ? design.parts : initializeShieldPoints(design.parts);
+                setPlacedParts(loadedParts);
                 setDesignStateSnapshot({
                     designName: design.name,
                     designColor: design.color,
-                    placedParts: design.parts,
+                    placedParts: loadedParts,
                 });
             } catch (e) {
                 // TODO: Implement better error handling
@@ -210,32 +215,28 @@ export const Main: React.FC = () => {
     const handleInventoryPartDoubleClick = (partIndex: number) => {
         if (isCurrentSlotReadonly) return;
 
+        const part = partsRegistry[partIndex];
+        if (!part) return;
+
         const center = Math.floor(GRID_SIZE / 2);
-        let bestCell: number | null = null;
+        let bestPlacement: Record<number, Part> | null = null;
         let minDistance = Infinity;
 
         for (let i = 0; i < GRID_SIZE * GRID_SIZE; i++) {
             const row = Math.floor(i / GRID_SIZE);
             const col = i % GRID_SIZE;
+            const newPlacedParts = placePart(placedParts, i, part);
 
-            if (ROCKET_MASK[row]?.[col] === 1 && placedParts[i] === undefined) {
+            if (newPlacedParts) {
                 const distance = Math.sqrt(Math.pow(row - center, 2) + Math.pow(col - center, 2));
                 if (distance < minDistance) {
                     minDistance = distance;
-                    bestCell = i;
+                    bestPlacement = newPlacedParts;
                 }
             }
         }
 
-        if (bestCell !== null) {
-            const part = partsRegistry[partIndex];
-            if (part) {
-                setPlacedParts({
-                    ...placedParts,
-                    [bestCell]: part,
-                });
-            }
-        }
+        if (bestPlacement) setPlacedParts(bestPlacement);
     };
 
     const handleClear = () => {
@@ -262,7 +263,7 @@ export const Main: React.FC = () => {
         if (designTemplatesRegistry.length === 0) return;
         const randomIndex = Math.floor(Math.random() * designTemplatesRegistry.length);
         const template = designTemplatesRegistry[randomIndex];
-        setPlacedParts(template.parts);
+        setPlacedParts(initializeShieldPoints(template.parts));
     };
 
     const handleNewSlotSelected = (newSlot: number) => {
@@ -352,8 +353,8 @@ export const Main: React.FC = () => {
     const isTouchScreen = window.matchMedia("(pointer: coarse)").matches;
 
     return (
-        <div className="flex flex-col flex-grow bg-[#1a1a1a] text-[#eee] font-sans overflow-hidden">
-            <div className="p-2 bg-gray-900 border-b border-gray-800">
+        <div className="flex flex-col flex-1 min-h-0 bg-[#1a1a1a] text-[#eee] font-sans overflow-hidden">
+            <div className="p-2 bg-gray-900 border-b border-gray-800 shrink-0">
                 <DesignerPageHeader
                     isExploringBattleResult={isExploringBattleResult}
                     selectedSlot={selectedSlot}
@@ -373,11 +374,11 @@ export const Main: React.FC = () => {
                     "Balance parts to get valid design ready for battle.",
                     "Save design to make it last and enter tournament when ready!",
                 ]}
-                className="mx-6 my-4"
+                className="mx-6 my-4 shrink-0"
             />
 
             {!isTouchScreen ? (
-                <div className="flex flex-1 overflow-hidden">
+                <div className="flex flex-1 min-h-0 overflow-hidden">
                     {leftDockDetailsPane && <DetailsPane
                         isExploringBattleResult={isExploringBattleResult}
                         hoveredPart={hoveredPart}
@@ -393,9 +394,11 @@ export const Main: React.FC = () => {
                         partsRegistry={partsRegistry}
                         setHoveredPart={selectLibraryPart}
                         onInventoryPartDoubleClick={handleInventoryPartDoubleClick}
+                        onPartDragStart={(partIndex) => setDragData({ partListIndex: partIndex })}
+                        onPartDragEnd={() => setDragData(null)}
                     />}
 
-                    <div className="flex-1 flex flex-col bg-[#111] overflow-auto relative">
+                    <div className="flex-1 min-h-0 flex flex-col bg-[#111] overflow-auto relative">
                         {!isExploringBattleResult && <ControlsPane
                             selectedSlot={selectedSlot}
                             isSlotSelectionEnabled={isSlotSelectionEnabled}
@@ -449,6 +452,8 @@ export const Main: React.FC = () => {
                             isExploringBattleResult={isExploringBattleResult}
                             placedParts={placedParts}
                             partsRegistry={partsRegistry}
+                            dragData={dragData}
+                            setDragData={setDragData}
                             setPlacedParts={setPlacedParts}
                             setHoveredPart={selectGridPart}
                             onUseRandomDesignTemplate={handleUseRandomDesignTemplate}

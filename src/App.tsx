@@ -1,5 +1,5 @@
 import React from 'react';
-import { BrowserRouter as Router, Routes, Route, Link, Navigate } from 'react-router-dom'
+import { BrowserRouter as Router, Routes, Route, Link, Navigate, useLocation } from 'react-router-dom'
 import Designer from './Designer'
 import BattleSimulator from './BattleSimulator'
 import { Dashboard } from './Dashboard'
@@ -16,13 +16,13 @@ function ProtectedRoute({ currentUser, children }: { children: React.ReactNode }
     return <>{children}</>;
 }
 
-function App() {
+function AppContent() {
   const { currentUser, currentUserInitialized, updateCurrentUser, resetCurrentUser } = useCurrentUser();
+  const isDesignerRoute = useLocation().pathname === '/designer';
 
   return (
-    <Router>
-      <div className="min-w-[360px] min-h-screen flex flex-col bg-gray-900">
-          <nav className="bg-gray-800 text-white p-1 flex justify-between shadow-md border-b border-gray-700 items-center">
+      <div className={`min-w-[360px] ${isDesignerRoute ? 'h-screen overflow-hidden' : 'min-h-screen'} flex flex-col bg-gray-900`}>
+          <nav className={`bg-gray-800 text-white p-1 flex justify-between shadow-md border-b border-gray-700 items-center ${isDesignerRoute ? 'shrink-0' : ''}`}>
               <Link to="/">
                   <div className="flex gap-3 items-center">
                       <img src="/favicon.png" alt="BCR Logo" className="w-10 h-10 object-contain" />
@@ -36,7 +36,7 @@ function App() {
                   resetCurrentUser={resetCurrentUser}
               />}
           </nav>
-          <div className="flex flex-col flex-grow">
+          <div className={`flex flex-col flex-grow ${isDesignerRoute ? 'min-h-0' : ''}`}>
             <Routes>
                 <Route path="/login" element={
                     <Login
@@ -60,6 +60,13 @@ function App() {
             </Routes>
           </div>
       </div>
+  );
+}
+
+function App() {
+  return (
+    <Router>
+      <AppContent />
     </Router>
   );
 }

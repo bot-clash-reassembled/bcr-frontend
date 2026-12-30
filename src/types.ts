@@ -19,6 +19,11 @@ export const BOT_PART_PROPERTIES = {
   partDescriptionEn: 'part.description.en',
   partCategory: 'part.category',
   partId: 'part.id',
+  shieldPointsMax: 'shield_points.max',
+  shieldPointsLeft: 'shield_points.left',
+  shieldPointsCoverage: 'shield_points.coverage',
+  shieldPointsRegenRate: 'shield_points.regen_rate',
+  damageAffectsPoints: 'damage.affects_points',
 } as const;
 
 export const LOCAL_STORAGE_KEYS = {
@@ -54,8 +59,12 @@ export interface Part {
   [BOT_PART_PROPERTIES.damageHpAux]?: number;
   [BOT_PART_PROPERTIES.cooldownTurns]?: number;
   [BOT_PART_PROPERTIES.damageSplashFunction]?: string;
-  [BOT_PART_PROPERTIES.damageSplashParams]?: number;
+  [BOT_PART_PROPERTIES.damageSplashParams]?: object;
   [BOT_PART_PROPERTIES.partCategory]?: string;
+  [BOT_PART_PROPERTIES.shieldPointsMax]?: number;
+  [BOT_PART_PROPERTIES.shieldPointsLeft]?: number;
+  [BOT_PART_PROPERTIES.shieldPointsCoverage]?: number;
+  [BOT_PART_PROPERTIES.damageAffectsPoints]?: string;
 }
 
 export interface UiBattle {

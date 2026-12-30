@@ -2,6 +2,19 @@
 
 Reflecting any significant changes per [keep a changelog](https://keepachangelog.com/en/1.1.0/) approach.
 
+## [Unreleased]
+
+### Added
+- Added Energy Shield support to the designer, including coverage visualization and shield capacity and regeneration stats.
+- Added Flak Cannon, Energy Shield, and EMP Missile drawings to the designer.
+- Added shield status to battle simulation and shield depletion details to battle result exploration.
+
+### Changed
+- Made designer panels scrollable and updated shield coverage as parts are placed, moved, or removed.
+
+### Fixed
+- Closing the battle simulator now aborts its in-flight battle request.
+
 
 ## [v1.1] - 2026-12-13
 
@@ -18,4 +31,11 @@ Reflecting any significant changes per [keep a changelog](https://keepachangelog
 
 ## [v1.0] - 2026-11-22
 
-Initial public release of OSS version.
+### Added
+- Initial public release of OSS version.
+
+
+[Unreleased]: https://github.com/bot-clash-reassembled/bcr-frontend/compare/v1.1...HEAD
+[v1.1]: https://github.com/bot-clash-reassembled/bcr-frontend/compare/v1.0.1...v1.1
+[v1.0.1]: https://github.com/bot-clash-reassembled/bcr-frontend/compare/v1.0...v1.0.1
+[v1.0]: https://github.com/bot-clash-reassembled/bcr-frontend/releases/tag/v1.0

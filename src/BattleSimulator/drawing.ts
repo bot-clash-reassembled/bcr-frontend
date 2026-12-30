@@ -75,6 +75,7 @@ export class Spaceship {
     id: number;
     vitalityRatio: number = 100;
     targetVitalityRatio: number = 100;
+    shieldRatio: number = 0;
     showHealthBar: boolean = false;
 
     constructor(x: number, y: number, color: string, direction: number) {
@@ -87,6 +88,12 @@ export class Spaceship {
 
     setVitality(ratio: number) {
         this.targetVitalityRatio = Math.max(0, Math.min(100, ratio));
+    }
+
+    setShieldRatio(ratio: number) {
+        if (Number.isFinite(ratio)) {
+            this.shieldRatio = Math.max(0, Math.min(1, ratio));
+        }
     }
 
     getHealthColor(ratio: number): string {
@@ -137,6 +144,23 @@ export class Spaceship {
         ctx.strokeRect(barX, barY, barWidth, barHeight);
     }
 
+    drawShield(ctx: CanvasRenderingContext2D) {
+        const ratio = Math.max(0, Math.min(1, this.shieldRatio ** 3));
+        if (ratio === 0) return;
+
+        ctx.save();
+        ctx.globalAlpha = ratio;
+        ctx.strokeStyle = '#57d8ff';
+        ctx.lineWidth = 4.5;
+        ctx.lineCap = 'round';
+        ctx.shadowColor = 'rgba(87, 216, 255, 0.9)';
+        ctx.shadowBlur = 14 * ratio;
+        ctx.beginPath();
+        ctx.arc(0, 0, 45, -Math.PI / 3, Math.PI / 3);
+        ctx.stroke();
+        ctx.restore();
+    }
+
     draw(ctx: CanvasRenderingContext2D) {
         ctx.save();
         ctx.translate(this.x, this.y);
@@ -183,6 +207,8 @@ export class Spaceship {
 
         ctx.fillStyle = '#f1c40f';
         ctx.fillRect(-30, -8, 5, 16);
+
+        this.drawShield(ctx);
 
         if (this.showHealthBar) {
             this.drawHealthBar(ctx);

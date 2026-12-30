@@ -64,6 +64,76 @@ function drawNailGun(ctx: CanvasRenderingContext2D) {
   ctx.strokeStyle = '#95a5a6'; ctx.beginPath(); ctx.moveTo(85, 55); ctx.lineTo(95, 55); ctx.stroke();
 }
 
+function drawFlakCannon(ctx: CanvasRenderingContext2D) {
+  ctx.fillStyle = '#2c3e50'; ctx.fillRect(20, 35, 50, 30); ctx.fillRect(25, 65, 12, 15);
+  ctx.fillStyle = '#7f8c8d'; ctx.fillRect(65, 30, 18, 40); ctx.fillRect(28, 42, 16, 5); ctx.fillRect(28, 53, 16, 5);
+  ctx.fillStyle = '#d35400'; ctx.fillRect(50, 35, 7, 30); ctx.fillRect(43, 65, 18, 8);
+  ctx.fillStyle = '#34495e'; ctx.fillRect(83, 40, 8, 20);
+}
+
+function drawEnergyShield(ctx: CanvasRenderingContext2D) {
+  ctx.fillStyle = '#2233ff';
+  ctx.beginPath();
+  ctx.moveTo(50, 20); ctx.lineTo(76, 31); ctx.lineTo(71, 59); ctx.lineTo(50, 80); ctx.lineTo(29, 59); ctx.lineTo(24, 31);
+  ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = '#3498db'; ctx.lineWidth = 3; ctx.stroke();
+
+  ctx.fillStyle = '#85c1e9';
+  ctx.fillRect(46, 34, 8, 26);
+  ctx.fillRect(37, 44, 26, 8);
+}
+
+function drawShieldOverlay(ctx: CanvasRenderingContext2D, part: Part) {
+  const shieldPointsMax = part[BOT_PART_PROPERTIES.shieldPointsMax];
+  const shieldPointsLeft = part[BOT_PART_PROPERTIES.shieldPointsLeft];
+  if (shieldPointsMax === undefined || shieldPointsLeft === undefined) return;
+
+  const shieldRatio = shieldPointsMax > 0
+    ? Math.max(0, Math.min(1, shieldPointsLeft / shieldPointsMax))
+    : 0;
+  const shieldOpacity = 0.04 + shieldRatio * 0.36;
+
+  ctx.fillStyle = `rgba(255, 255, 255, ${shieldOpacity})`;
+  ctx.strokeStyle = `rgba(255, 255, 255, ${shieldOpacity})`;
+  ctx.lineWidth = 4;
+  ctx.beginPath();
+  ctx.arc(partSize / 2, partSize / 2, 44, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.stroke();
+}
+
+function drawEmpMissile(ctx: CanvasRenderingContext2D) {
+  ctx.fillStyle = '#287c83';
+  ctx.beginPath();
+  ctx.moveTo(29, 42); ctx.lineTo(17, 28); ctx.lineTo(44, 42);
+  ctx.closePath();
+  ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(29, 58); ctx.lineTo(17, 72); ctx.lineTo(44, 58);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.fillStyle = '#34495e';
+  ctx.beginPath();
+  ctx.moveTo(18, 42); ctx.lineTo(59, 42); ctx.lineTo(79, 50); ctx.lineTo(59, 58); ctx.lineTo(18, 58);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = '#95a5a6';
+  ctx.beginPath();
+  ctx.moveTo(59, 42); ctx.lineTo(79, 50); ctx.lineTo(59, 58);
+  ctx.closePath();
+  ctx.fill();
+
+  ctx.fillStyle = '#1abc9c';
+  ctx.fillRect(25, 43, 4, 14);
+  ctx.fillStyle = '#85c1e9';
+  ctx.beginPath();
+  ctx.moveTo(51, 43); ctx.lineTo(43, 51); ctx.lineTo(48, 51); ctx.lineTo(47, 57); ctx.lineTo(57, 47); ctx.lineTo(50, 48);
+  ctx.closePath();
+  ctx.fill();
+}
+
 const drawFunctions: Record<string, (ctx: CanvasRenderingContext2D) => void> = {
   'cpu_v1': drawCPU,
   'engine_v1': drawEngine,
@@ -73,6 +143,9 @@ const drawFunctions: Record<string, (ctx: CanvasRenderingContext2D) => void> = {
   'steel-armor_v1': drawSteelArmor,
   'active-steel-armor_v1': drawActiveSteelArmor,
   'nailgun_v1': drawNailGun,
+  'flak-cannon_v1': drawFlakCannon,
+  'energy-shield_v1': drawEnergyShield,
+  'emp-missile_v1': drawEmpMissile,
 };
 
 export function drawPartOnCanvas(canvas: HTMLCanvasElement, part: Part) {
@@ -114,6 +187,19 @@ export function drawPartOnCanvas(canvas: HTMLCanvasElement, part: Part) {
       }
     }
 
+    drawShieldOverlay(ctx, part);
+
     ctx.restore();
   }
+}
+
+export function drawShieldOverlayOnCanvas(canvas: HTMLCanvasElement, part: Part) {
+  canvas.width = partSize;
+  canvas.height = partSize;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+
+  ctx.save();
+  drawShieldOverlay(ctx, part);
+  ctx.restore();
 }

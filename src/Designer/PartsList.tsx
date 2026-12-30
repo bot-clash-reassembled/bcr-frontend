@@ -29,18 +29,23 @@ interface PartsListProps {
     partsRegistry: Part[],
     setHoveredPart: (part: Part) => void,
     onInventoryPartDoubleClick: (index: number) => void,
+    onPartDragStart: (partIndex: number) => void,
+    onPartDragEnd: () => void,
 }
 
 export const PartsList: React.FC<PartsListProps> = ({
     partsRegistry,
     setHoveredPart,
     onInventoryPartDoubleClick,
+    onPartDragStart,
+    onPartDragEnd,
 }) => {
     const onDragStart = (e: React.DragEvent, partIndex: number) => {
         const dragData: PartDragData = {
             partListIndex: partIndex,
         };
         e.dataTransfer.setData('application/json', JSON.stringify(dragData));
+        onPartDragStart(partIndex);
     };
 
     return (
@@ -60,6 +65,7 @@ export const PartsList: React.FC<PartsListProps> = ({
                             className="w-full h-full"
                             draggable
                             onDragStart={(e) => onDragStart(e, index)}
+                            onDragEnd={onPartDragEnd}
                         />
                     </CornerEmojiFrame>
                 </div>);

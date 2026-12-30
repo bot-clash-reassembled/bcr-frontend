@@ -13,6 +13,10 @@ const BOT_PART_PROPERTY_ICONS = {
     [BOT_PART_PROPERTIES.damageHpAux]: '🎯⬆️',
     [BOT_PART_PROPERTIES.cooldownTurns]: '⌛',
     [BOT_PART_PROPERTIES.damageSplashFunction]: '💥',
+    [BOT_PART_PROPERTIES.shieldPointsCoverage]: '🌐☂️',
+    [BOT_PART_PROPERTIES.shieldPointsRegenRate]: '🌐➕',
+    [BOT_PART_PROPERTIES.shieldPointsMax]: '🌐',
+    [BOT_PART_PROPERTIES.shieldPointsLeft]: '🌐',
 };
 
 const BOT_PART_PROPERTY_DESCRIPTIONS_COMMON = {
@@ -23,15 +27,19 @@ const BOT_PART_PROPERTY_DESCRIPTIONS_COMMON = {
     [BOT_PART_PROPERTIES.damageHpAux]: 'Damage: possible damage increase of the weapon',
     [BOT_PART_PROPERTIES.cooldownTurns]: 'Cooldown turns: weapon cannot be used again for this many turns',
     [BOT_PART_PROPERTIES.damageSplashFunction]: 'Splash damage: damage dealt to adjacent parts',
+    [BOT_PART_PROPERTIES.shieldPointsCoverage]: 'Shield points coverage: how many shield points covered parts receive',
+    [BOT_PART_PROPERTIES.shieldPointsRegenRate]: 'Shield points regen rate: how many shield points are regenerated every turn',
 };
 
 const BOT_PART_PROPERTY_DESIGN_DESCRIPTIONS = {
     [BOT_PART_PROPERTIES.hitPointsMax]: 'Hit points',
+    [BOT_PART_PROPERTIES.shieldPointsMax]: 'Shield points: provided by nearby shield if any',
     ...BOT_PART_PROPERTY_DESCRIPTIONS_COMMON,
 };
 
 const BOT_PART_PROPERTY_BATTLE_RESULT_DESCRIPTIONS = {
     [BOT_PART_PROPERTIES.hitPointsLeft]: 'Hit points left: zero or negative means part was destroyed',
+    [BOT_PART_PROPERTIES.shieldPointsLeft]: 'Shield points left',
     ...BOT_PART_PROPERTY_DESCRIPTIONS_COMMON,
 };
 
@@ -48,14 +56,34 @@ const PropertyInfo = ({
 
     let propertyValue = hoveredPart[propertyKey];
 
+    if (propertyKey === BOT_PART_PROPERTIES.damageHpBase) {
+        const affectsPoints = hoveredPart[BOT_PART_PROPERTIES.damageAffectsPoints];
+        if (typeof affectsPoints === 'string' && affectsPoints !== 'both') {
+            let suffix = undefined;
+            if (affectsPoints === 'shield') {
+                suffix = 'only shields';
+            }
+            if (!!suffix) propertyValue = `${propertyValue} (${suffix})`;
+        }
+    }
+
     if (propertyKey === BOT_PART_PROPERTIES.damageSplashFunction) {
         const splashParams = hoveredPart[BOT_PART_PROPERTIES.damageSplashParams];
-        propertyValue = `${propertyValue} (${splashParams} grid cells)`;
+        if (typeof splashParams === 'number') {
+            propertyValue = `${propertyValue} (${splashParams} grid cells)`;
+        } else {
+            propertyValue = `${propertyValue} (${splashParams["label"]})`;
+        }
     }
 
     if (propertyKey === BOT_PART_PROPERTIES.hitPointsLeft) {
         const hitPointsMax = hoveredPart[BOT_PART_PROPERTIES.hitPointsMax];
         propertyValue = `${propertyValue} / ${hitPointsMax}`;
+    }
+
+    if (propertyKey === BOT_PART_PROPERTIES.shieldPointsLeft) {
+        const shieldPointsMax = hoveredPart[BOT_PART_PROPERTIES.shieldPointsMax];
+        propertyValue = `${propertyValue} / ${shieldPointsMax}`;
     }
 
     const icon = BOT_PART_PROPERTY_ICONS[propertyKey];
@@ -193,7 +221,7 @@ export const DetailsPane: React.FC<DetailsPaneProps> = ({
     const maxDamageIsValid = apSummaryIsValid && maxDamage > 0;
     const maxDamageSummary = useMemo(() => {
         if (!maxDamageIsValid) return null;
-        return `Can inflict up to ${maxDamage} HP of damage per shot`;
+        return `Can inflict up to ${maxDamage} HP of base damage per shot (splash excluded if any)`;
     }, [APSummary, maxDamage]);
 
     const powerIsValid = totalPower >= 0;
@@ -217,7 +245,7 @@ export const DetailsPane: React.FC<DetailsPaneProps> = ({
     // Now due to hovering part selection can easily get reset, so it may be difficult to see all its props
     // After mobile rework parts will be explicitly selected, so it will become non-issue and it'll be possible to make design panel go first
     return (
-        <div className={`w-[300px] bg-[#2a2a2a] ${leftDockDetailsPane ? 'border-r-2' : 'border-l-2'} border-[#444] p-5 overflow-y-auto`}>
+        <div className={`w-[300px] bg-[#2a2a2a] ${leftDockDetailsPane ? 'border-r-2' : 'border-l-2'} border-[#444] p-5 overflow-y-auto overflow-x-clip`}>
             <div>
                 <div className="flex justify-between items-center mb-4">
                     <h2 className="mt-0 text-[#3498db] text-xl font-bold mb-0">Part</h2>
