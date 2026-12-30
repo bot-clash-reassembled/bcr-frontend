@@ -2,7 +2,7 @@
 
 Reflecting any significant changes per [keep a changelog](https://keepachangelog.com/en/1.1.0/) approach.
 
-## [Unreleased]
+## [v1.2] - 2026-12-30
 
 ### Added
 - Added Energy Shield support to the designer, including coverage visualization and shield capacity and regeneration stats.
@@ -35,7 +35,8 @@ Reflecting any significant changes per [keep a changelog](https://keepachangelog
 - Initial public release of OSS version.
 
 
-[Unreleased]: https://github.com/bot-clash-reassembled/bcr-frontend/compare/v1.1...HEAD
+[Unreleased]: https://github.com/bot-clash-reassembled/bcr-frontend/compare/v1.2...HEAD
+[v1.2]: https://github.com/bot-clash-reassembled/bcr-backend/compare/v1.1...v1.2
 [v1.1]: https://github.com/bot-clash-reassembled/bcr-frontend/compare/v1.0.1...v1.1
 [v1.0.1]: https://github.com/bot-clash-reassembled/bcr-frontend/compare/v1.0...v1.0.1
 [v1.0]: https://github.com/bot-clash-reassembled/bcr-frontend/releases/tag/v1.0
